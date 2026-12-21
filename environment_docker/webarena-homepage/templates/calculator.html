@@ -210,7 +210,7 @@
             }
             try {
                 const result = eval(expression);
-                if (typeof result === 'number' && !isNaN(result)) {
+                if (!isNaN(result)) {
                     document.getElementById('calculationResult').textContent = result;
                     addHistoryEntry(expression, result);
                 } else {
