@@ -191,7 +191,10 @@
             if (latest !== null) {
                 calculationHistory = latest;
             }
-            calculationHistory.unshift({ expression: expression, result: result });
+            const storedResult = (typeof result === 'number' && !Number.isFinite(result))
+                ? String(result)
+                : result;
+            calculationHistory.unshift({ expression: expression, result: storedResult });
             if (calculationHistory.length > MAX_HISTORY_ENTRIES) {
                 calculationHistory = calculationHistory.slice(0, MAX_HISTORY_ENTRIES);
             }
