@@ -7,7 +7,10 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
             background-color: #f2f2f2;
             font-family: Arial, sans-serif;
         }
@@ -68,6 +71,56 @@
             background-color: #f44336;
             color: white;
         }
+        #history-section {
+            width: 100%;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #ddd;
+            box-sizing: border-box;
+        }
+        #history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        #history-header h2 {
+            margin: 0;
+            font-size: 18px;
+            color: #333;
+        }
+        #clearHistory {
+            margin-top: 0;
+            padding: 6px 12px;
+            font-size: 14px;
+            background-color: #666;
+            color: white;
+        }
+        #clearHistory:hover {
+            background-color: #444;
+        }
+        #historyList {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            width: 100%;
+        }
+        #historyList li {
+            padding: 8px 10px;
+            margin-bottom: 6px;
+            background-color: #f9f9f9;
+            border: 1px solid #eee;
+            border-radius: 4px;
+            font-size: 15px;
+            color: #333;
+            overflow-wrap: anywhere;
+        }
+        #historyEmpty {
+            color: #888;
+            font-size: 14px;
+            text-align: center;
+            padding: 8px 0;
+        }
     </style>
 </head>
 <body>
@@ -78,14 +131,77 @@
         <button id="calculate">=</button>
         <button id="clear">Clear</button>
         <div id="result">Result: <span id="calculationResult"></span></div>
+        <div id="history-section">
+            <div id="history-header">
+                <h2>History</h2>
+                <button id="clearHistory" type="button">Clear History</button>
+            </div>
+            <ul id="historyList"></ul>
+            <div id="historyEmpty">No calculations yet</div>
+        </div>
     </div>
 
     <script>
-        document.getElementById('calculate').addEventListener('click', function() {
+        const HISTORY_STORAGE_KEY = 'calculatorHistory';
+        const MAX_HISTORY_ENTRIES = 10;
+
+        function loadHistory() {
             try {
-                const result = eval(document.getElementById('inputExpression').value);
-                if (!isNaN(result)) {
+                const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed)) return [];
+                return parsed
+                    .filter(item => item && typeof item.expression === 'string' && item.result !== undefined)
+                    .slice(0, MAX_HISTORY_ENTRIES);
+            } catch {
+                return [];
+            }
+        }
+
+        function saveHistory(history) {
+            try {
+                localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history));
+            } catch {
+                // Ignore storage errors
+            }
+        }
+
+        function renderHistory(history) {
+            const list = document.getElementById('historyList');
+            const emptyState = document.getElementById('historyEmpty');
+            list.innerHTML = '';
+            history.forEach(function(entry) {
+                const li = document.createElement('li');
+                li.textContent = entry.expression + ' = ' + entry.result;
+                list.appendChild(li);
+            });
+            emptyState.style.display = history.length === 0 ? 'block' : 'none';
+        }
+
+        let calculationHistory = loadHistory();
+        renderHistory(calculationHistory);
+
+        function addHistoryEntry(expression, result) {
+            calculationHistory.unshift({ expression: expression, result: result });
+            if (calculationHistory.length > MAX_HISTORY_ENTRIES) {
+                calculationHistory = calculationHistory.slice(0, MAX_HISTORY_ENTRIES);
+            }
+            saveHistory(calculationHistory);
+            renderHistory(calculationHistory);
+        }
+
+        document.getElementById('calculate').addEventListener('click', function() {
+            const expression = document.getElementById('inputExpression').value.trim();
+            if (!expression) {
+                document.getElementById('calculationResult').textContent = 'Invalid expression';
+                return;
+            }
+            try {
+                const result = eval(expression);
+                if (typeof result === 'number' && !isNaN(result)) {
                     document.getElementById('calculationResult').textContent = result;
+                    addHistoryEntry(expression, result);
                 } else {
                     document.getElementById('calculationResult').textContent = 'Invalid expression';
                 }
@@ -97,6 +213,16 @@
         document.getElementById('clear').addEventListener('click', function() {
             document.getElementById('inputExpression').value = '';
             document.getElementById('calculationResult').textContent = '';
+        });
+
+        document.getElementById('clearHistory').addEventListener('click', function() {
+            calculationHistory = [];
+            try {
+                localStorage.removeItem(HISTORY_STORAGE_KEY);
+            } catch {
+                // Ignore storage errors
+            }
+            renderHistory(calculationHistory);
         });
 
         document.getElementById('inputExpression').addEventListener('keypress', function(e) {
