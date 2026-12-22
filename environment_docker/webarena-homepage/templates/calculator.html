@@ -2,14 +2,23 @@
 <html>
 <head>
     <title>Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='nav.css') }}">
     <style>
         body {
             display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
+            flex-direction: column;
+            min-height: 100vh;
+            margin: 0;
             background-color: #f2f2f2;
             font-family: Arial, sans-serif;
+        }
+        .calculator-page {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
         }
         #calculator {
             border: 1px solid #333;
@@ -71,14 +80,18 @@
     </style>
 </head>
 <body>
-    <div id="calculator">
-        <h1>Calculator</h1>
-        <p>Enter the expression and get the results</p>
-        <input type="text" id="inputExpression" placeholder="Enter expression" />
-        <button id="calculate">=</button>
-        <button id="clear">Clear</button>
-        <div id="result">Result: <span id="calculationResult"></span></div>
-    </div>
+    {% set active_page = 'calculator' %}
+    {% include '_nav.html' %}
+    <main class="calculator-page">
+        <div id="calculator">
+            <h1>Calculator</h1>
+            <p>Enter the expression and get the results</p>
+            <input type="text" id="inputExpression" placeholder="Enter expression" />
+            <button id="calculate">=</button>
+            <button id="clear">Clear</button>
+            <div id="result">Result: <span id="calculationResult"></span></div>
+        </div>
+    </main>
 
     <script>
         document.getElementById('calculate').addEventListener('click', function() {

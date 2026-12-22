@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <title>Note Taking App</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='nav.css') }}">
   <style>
     body {
       display: flex;
@@ -80,6 +82,8 @@
   </style>
 </head>
 <body>
+  {% set active_page = 'scratchpad' %}
+  {% include '_nav.html' %}
   <header>
     <h1>My Notes</h1>
   </header>

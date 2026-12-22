@@ -1,0 +1,28 @@
+<nav class="top-nav" aria-label="Main navigation">
+    <div class="top-nav__inner">
+        <span class="top-nav__brand">WebArena</span>
+        <ul class="top-nav__links">
+            <li>
+                <a
+                    href="{{ url_for('index') }}"
+                    class="top-nav__link{% if active_page == 'home' %} top-nav__link--active{% endif %}"
+                    {% if active_page == 'home' %}aria-current="page"{% endif %}
+                >Home</a>
+            </li>
+            <li>
+                <a
+                    href="{{ url_for('calculator') }}"
+                    class="top-nav__link{% if active_page == 'calculator' %} top-nav__link--active{% endif %}"
+                    {% if active_page == 'calculator' %}aria-current="page"{% endif %}
+                >Calculator</a>
+            </li>
+            <li>
+                <a
+                    href="{{ url_for('scratchpad') }}"
+                    class="top-nav__link{% if active_page == 'scratchpad' %} top-nav__link--active{% endif %}"
+                    {% if active_page == 'scratchpad' %}aria-current="page"{% endif %}
+                >Scratchpad</a>
+            </li>
+        </ul>
+    </div>
+</nav>
