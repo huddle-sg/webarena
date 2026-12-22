@@ -3,6 +3,7 @@
 <head>
     <title>Homepage</title>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='nav.css') }}">
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -21,6 +22,7 @@
         #header {
             background-color: #f4f7f9;
             color: #232f34;
+            margin-top: 16px;
             padding-top: 30px;
             min-height: 70px;
             border-bottom: #b1c1c6 3px solid;
@@ -66,6 +68,8 @@
     </style>
 </head>
 <body>
+    {% set active_page = 'home' %}
+    {% include '_nav.html' %}
     <div id="container">
         <div id="header">
             <h1>Welcome to WebArena</h1>
